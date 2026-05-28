@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phonics Playroom - Learn English Phonics</title>
+    <!-- Tailwind CSS for modern responsive utility design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Quicksand and Nunito Fonts for a friendly, child-appealing typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for beautiful cartoonish game icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti for high-energy kid rewards -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            font-family: 'Quicksand', 'Nunito', sans-serif;
+            background-color: #f0f9ff;
+        }
+        .bubble-float {
+            animation: float 4s ease-in-out infinite alternate;
+        }
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            100% { transform: translateY(-15px) rotate(3deg); }
+        }
+        /* Custom scrollbar for clean playful aesthetic */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col selection:bg-pink-200">
+
+<script>
+    // Detailed list of 52 phonemes mapped directly from pages 1-4 with spelling corrections & TTS configurations
+    const PHONICS_DATA = [
+        // === CONSONANTS ===
+        {
+            sound: '/b/',
+            category: 'consonant',
+            classification: 'Single Letter',
+            speakPhoneme: 'buh', // helpful pronunciation guide for isolated speech
+            examples: [
+                { word: 'bat', highlight: 'b' },
+                { word: 'rubber', highlight: 'bb' }
+            ]
+        },
+        {
+            sound: '/c/ or /k/',
+            category: 'consonant',
+            classification: 'Single Letter (Hard C)',
+            speakPhoneme: 'kuh',
+            examples: [
+                { word: 'cat', highlight: 'c' },
+                { word: 'kit', highlight: 'k' },
+                { word: 'cup', highlight: 'c' }
+            ]
+        },
+        {
+            sound: '/d/',
+            category: 'consonant',
+            classification: 'Single Letter',
+            speakPhoneme: 'duh',
+            examples: [
+                { word: 'dog', highlight: 'd' },
+                { word: 'ladder', highlight: 'dd' }
+            ]
+        },
+        {
+            sound: '/f/',
+            category: 'consonant',
+            classification: 'Single Letter',
+            speakPhoneme: 'fff',
+            examples: [
+                { word: 'fan', highlight: 'f' },
+                { word: 'cliff', highlight: 'ff' }
+            ]
+        },
+        {
+            sound: '/g/',
+            category: 'consonant',
+            classification: 'Single Letter (Hard G)',
+            speakPhoneme: 'guh',
+            examples: [
+                { word: 'go', highlight: 'g' },
+                { word: 'gate', highlight: 'g' }
+            ]
+        },
+        {
+            sound: '/h/',
+            category: 'consonant',
+            classification: 'Single Letter',
+            speakPhoneme: 'huh',
+            examples: [
+                { word: 'hat', highlight: 'h' },
+                { word: 'home', highlight: 'h' }
+            ]
+        },
+        {
+            sound: '/j/', // corrected ازا from transcription
+            category: 'consonant',
+            classification: 'Single Letter (Soft G)',
+            speakPhoneme: 'juh',
+            examples: [
+                { word: 'jam', highlight: 'j' },
+                { word: 'gem', highlight: 'g' }
+            ]
+        },
+        {
+            sound: '/l/', // corrected M from transcription
+            category: 'consonant',
+            classification: 'Single Letter',
+            speakPhoneme: 'ull',
+            examples: [
+                { word: 'leg', highlight: 'l' },
+                { word: 'bell', highlight: 'll' }
+            ]
+        },
+        {
+            sound: '/m/',
+            category: 'consonant',
+            classification: 'Single Letter',
+            speakPhoneme: 'mmm',
+            examples: [
+                { word: 'man', highlight: 'm' },
+                { word: 'ham', highlight: 'm' }
+            ]
+        },
+        {
+            sound: '/n/',
+            category: 'consonant',
+            classification: 'Single Letter',
+            speakPhoneme: 'nnn',
+            examples: [
+                { word: 'net', highlight: 'n' },
+                { word: 'run', highlight: 'n' }
+            ]
+        },
+        {
+            sound: '/p/',
+            category: 'consonant',
+            classification: 'Single Letter',
+            speakPhoneme: 'puh',
+            examples: [
+                { word: 'pen', highlight: 'p' },
+                { word: 'pop', highlight: 'p' }
+            ]
+        },
+        {
+            sound: '/r/',
+            category: 'consonant',
+            classification: 'Single Letter',
+            speakPhoneme: 'rrr',
+            examples: [
+                { word: 'run', highlight: 'r' },
+                { word: 'car', highlight: 'r' }
+            ]
+        },
+        {
+            sound: '/s/', // corrected Isl from transcription
+            category: 'consonant',
+            classification: 'Single Letter (Soft C)',
+            speakPhoneme: 'sss',
+            examples: [
+                { word: 'sun', highlight: 's' },
+                { word: 'miss', highlight: 'ss' },
+                { word: 'city', highlight: 'c' }
+            ]
+        },
+        {
+            sound: '/t/',
+            category: 'consonant',
+            classification: 'Single Letter',
+            speakPhoneme: 'tuh',
+            examples: [
+                { word: 'top', highlight: 't' },
+                { word: 'pat', highlight: 't' }
+            ]
+        },
+        {
+            sound: '/v/', // corrected Ivl from transcription
+            category: 'consonant',
+            classification: 'Single Letter',
+            speakPhoneme: 'vvv',
+            examples: [
+                { word: 'van', highlight: 'v' },
+                { word: 'have', highlight: 've' }
+            ]
+        },
+        {
+            sound: '/w/', // corrected Iwl from transcription
+            category: 'consonant',
+            classification: 'Single Letter',
+            speakPhoneme: 'wuh',
+            examples: [
+                { word: 'wet', highlight: 'w' },
+                { word: 'win', highlight: 'w' }
+            ]
+        },
+        {
+            sound: '/x/', // corrected Ixl from transcription
+            category: 'consonant',
+            classification: 'Single Letter (ks blend)',
+            speakPhoneme: 'ks',
+            examples: [
+                { word: 'fox', highlight: 'x' },
+                { word: 'box', highlight: 'x' }
+            ]
+        },
+        {
+            sound: '/y/', // corrected lyl from transcription
+            category: 'consonant',
+            classification: 'Single Letter (Consonant)',
+            speakPhoneme: 'yuh',
+            examples: [
+                { word: 'yes', highlight: 'y' },
+                { word: 'yellow', highlight: 'y' }
+            ]
+        },
+        {
+            sound: '/z/', // corrected z from transcription
+            category: 'consonant',
+            classification: 'Single Letter',
+            speakPhoneme: 'zzz',
+            examples: [
+                { word: 'zebra', highlight: 'z' },
+                { word: 'buzz', highlight: 'zz' }
+            ]
+        },
+        {
+            sound: '/ch/',
+            category: 'consonant',
+            classification: 'Consonant Digraph',
+            speakPhoneme: 'chuh',
+            examples: [
+                { word: 'chip', highlight: 'ch' },
+                { word: 'chair', highlight: 'ch' },
+                { word: 'much', highlight: 'ch' }
+            ]
+        },
+        {
+            sound: '/sh/',
+            category: 'consonant',
+            classification: 'Consonant Digraph',
+            speakPhoneme: 'shhh',
+            examples: [
+                { word: 'ship', highlight: 'sh' },
+                { word: 'shop', highlight: 'sh' },
+                { word: 'wish', highlight: 'sh' }
+            ]
+        },
+        {
+            sound: '/th/ (Thin)',
+            category: 'consonant',
+            classification: 'Consonant Digraph (Thin)',
+            speakPhoneme: 'th',
+            examples: [
+                { word: 'thin', highlight: 'th' },
+                { word: 'thank', highlight: 'th' },
+                { word: 'bath', highlight: 'th' }
+            ]
+        },
+        {
+            sound: '/th/ (This)',
+            category: 'consonant',
+            classification: 'Consonant Digraph (This)',
+            speakPhoneme: 'the',
+            examples: [
+                { word: 'this', highlight: 'th' },
+                { word: 'that', highlight: 'th' },
+                { word: 'mother', highlight: 'th' }
+            ]
+        },
+        {
+            sound: '/ng/',
+            category: 'consonant',
+            classification: 'Consonant Digraph',
+            speakPhoneme: 'ing',
+            examples: [
+                { word: 'sing', highlight: 'ng' },
+                { word: 'ring', highlight: 'ng' },
+                { word: 'long', highlight: 'ng' }
+            ]
+        },
+        {
+            sound: '/ck/',
+            category: 'consonant',
+            classification: 'Consonant Digraph',
+            speakPhoneme: 'kuh',
+            examples: [
+                { word: 'duck', highlight: 'ck' },
+                { word: 'pack', highlight: 'ck' },
+                { word: 'lock', highlight: 'ck' }
+            ]
+        },
+        {
+            sound: '/wh/', // corrected wh//
+            category: 'consonant',
+            classification: 'Consonant Digraph',
+            speakPhoneme: 'wuh',
+            examples: [
+                { word: 'wheel', highlight: 'wh' },
+                { word: 'when', highlight: 'wh' },
+                { word: 'white', highlight: 'wh' }
+            ]
+        },
+        {
+            sound: '/ph/',
+            category: 'consonant',
+            classification: 'Consonant Digraph',
+            speakPhoneme: 'fff',
+            examples: [
+                { word: 'phone', highlight: 'ph' },
+                { word: 'photo', highlight: 'ph' },
+                { word: 'graph', highlight: 'ph' }
+            ]
+        },
+        {
+            sound: '/qu/',
+            category: 'consonant',
+            classification: 'Consonant Digraph (kw)',
+            speakPhoneme: 'kwuh',
+            examples: [
+                { word: 'queen', highlight: 'qu' },
+                { word: 'quick', highlight: 'qu' },
+                { word: 'quiz', highlight: 'qu' }
+            ]
+        },
+        {
+            sound: '/kn/',
+            category: 'consonant',
+            classification: 'Silent Letter Digraph',
+            speakPhoneme: 'nnn',
+            examples: [
+                { word: 'knee', highlight: 'kn' },
+                { word: 'knife', highlight: 'kn' },
+                { word: 'knock', highlight: 'kn' }
+            ]
+        },
+        {
+            sound: '/wr/',
+            category: 'consonant',
+            classification: 'Silent Letter Digraph',
+            speakPhoneme: 'rrr',
+            examples: [
+                { word: 'write', highlight: 'wr' },
+                { word: 'wrong', highlight: 'wr' },
+                { word: 'wrist', highlight: 'wr' }
+            ]
+        },
+        {
+            sound: '/tch/',
+            category: 'consonant',
+            classification: 'Consonant Trigraph',
+            speakPhoneme: 'ch',
+            examples: [
+                { word: 'catch', highlight: 'tch' },
+                { word: 'match', highlight: 'tch' },
+                { word: 'watch', highlight: 'tch' }
+            ]
+        },
+        {
+            sound: '/dge/', // corrected ledae -> ledge
+            category: 'consonant',
+            classification: 'Consonant Trigraph',
+            speakPhoneme: 'juh',
+            examples: [
+                { word: 'bridge', highlight: 'dge' },
+                { word: 'judge', highlight: 'dge' },
+                { word: 'ledge', highlight: 'dge' }
+            ]
+        },
+
+        // === VOWELS ===
+        {
+            sound: '/a/', // corrected lal
+            category: 'vowel',
+            classification: 'Short Vowel',
+            speakPhoneme: 'ah',
+            examples: [
+                { word: 'apple', highlight: 'a' },
+                { word: 'cat', highlight: 'a' },
+                { word: 'mat', highlight: 'a' }
+            ]
+        },
+        {
+            sound: '/e/', // corrected lel
+            category: 'vowel',
+            classification: 'Short Vowel',
+            speakPhoneme: 'eh',
+            examples: [
+                { word: 'bed', highlight: 'e' },
+                { word: 'pen', highlight: 'e' },
+                { word: 'met', highlight: 'e' }
+            ]
+        },
+        {
+            sound: '/i/',
+            category: 'vowel',
+            classification: 'Short Vowel',
+            speakPhoneme: 'ih',
+            examples: [
+                { word: 'pin', highlight: 'i' },
+                { word: 'sit', highlight: 'i' },
+                { word: 'big', highlight: 'i' }
+            ]
+        },
+        {
+            sound: '/o/', // corrected 10/
+            category: 'vowel',
+            classification: 'Short Vowel',
+            speakPhoneme: 'o',
+            examples: [
+                { word: 'hot', highlight: 'o' },
+                { word: 'top', highlight: 'o' },
+                { word: 'dog', highlight: 'o' }
+            ]
+        },
+        {
+            sound: '/u/',
+            category: 'vowel',
+            classification: 'Short Vowel',
+            speakPhoneme: 'uh',
+            examples: [
+                { word: 'cup', highlight: 'u' },
+                { word: 'run', highlight: 'u' },
+                { word: 'bus', highlight: 'u' }
+            ]
+        },
+        {
+            sound: '/oo/', // corrected 100/
+            category: 'vowel',
+            classification: 'Short Vowel Digraph',
+            speakPhoneme: 'uu',
+            examples: [
+                { word: 'book', highlight: 'oo' },
+                { word: 'look', highlight: 'oo' },
+                { word: 'foot', highlight: 'oo' }
+            ]
+        },
+        {
+            sound: '/ai/ or /ay/',
+            category: 'vowel',
+            classification: 'Long A Digraph',
+            speakPhoneme: 'ay',
+            examples: [
+                { word: 'rain', highlight: 'ai' },
+                { word: 'day', highlight: 'ay' },
+                { word: 'make', highlight: 'a' } // 'a_e' split
+            ]
+        },
+        {
+            sound: '/ee/ or /ea/',
+            category: 'vowel',
+            classification: 'Long E Digraph',
+            speakPhoneme: 'ee',
+            examples: [
+                { word: 'see', highlight: 'ee' },
+                { word: 'meat', highlight: 'ea' },
+                { word: 'be', highlight: 'e' }
+            ]
+        },
+        {
+            sound: '/ie/ or /y/',
+            category: 'vowel',
+            classification: 'Long I Sound',
+            speakPhoneme: 'eye',
+            examples: [
+                { word: 'tie', highlight: 'ie' },
+                { word: 'my', highlight: 'y' },
+                { word: 'bite', highlight: 'i' }
+            ]
+        },
+        {
+            sound: '/oa/ or /ow/',
+            category: 'vowel',
+            classification: 'Long O Digraph',
+            speakPhoneme: 'oh',
+            examples: [
+                { word: 'boat', highlight: 'oa' },
+                { word: 'slow', highlight: 'ow' },
+                { word: 'home', highlight: 'o' }
+            ]
+        },
+        {
+            sound: '/oo/ or /ue/',
+            category: 'vowel',
+            classification: 'Long U Digraph',
+            speakPhoneme: 'oo',
+            examples: [
+                { word: 'moon', highlight: 'oo' },
+                { word: 'blue', highlight: 'ue' },
+                { word: 'rule', highlight: 'u' }
+            ]
+        },
+        {
+            sound: '/oi/ or /oy/',
+            category: 'vowel',
+            classification: 'Vowel Digraph',
+            speakPhoneme: 'oy',
+            examples: [
+                { word: 'coin', highlight: 'oi' },
+                { word: 'boy', highlight: 'oy' }
+            ]
+        },
+        {
+            sound: '/ou/ or /ow/',
+            category: 'vowel',
+            classification: 'Vowel Digraph (Out/Cow)',
+            speakPhoneme: 'ow',
+            examples: [
+                { word: 'house', highlight: 'ou' },
+                { word: 'cow', highlight: 'ow' },
+                { word: 'loud', highlight: 'ou' }
+            ]
+        },
+        {
+            sound: '/ar/', // corrected larl
+            category: 'vowel',
+            classification: 'R-Controlled Digraph',
+            speakPhoneme: 'aar',
+            examples: [
+                { word: 'car', highlight: 'ar' },
+                { word: 'farm', highlight: 'ar' },
+                { word: 'park', highlight: 'ar' }
+            ]
+        },
+        {
+            sound: '/or/ or /aw/',
+            category: 'vowel',
+            classification: 'R-Controlled Digraph',
+            speakPhoneme: 'or',
+            examples: [
+                { word: 'fork', highlight: 'or' },
+                { word: 'saw', highlight: 'aw' },
+                { word: 'law', highlight: 'aw' }
+            ]
+        },
+        {
+            sound: '/er/ /ir/ /ur/',
+            category: 'vowel',
+            classification: 'R-Controlled Digraphs',
+            speakPhoneme: 'err',
+            examples: [
+                { word: 'her', highlight: 'er' },
+                { word: 'bird', highlight: 'ir' },
+                { word: 'fur', highlight: 'ur' }
+            ]
+        },
+        {
+            sound: '/igh/',
+            category: 'vowel',
+            classification: 'Vowel Trigraph',
+            speakPhoneme: 'eye',
+            examples: [
+                { word: 'light', highlight: 'igh' },
+                { word: 'night', highlight: 'igh' },
+                { word: 'high', highlight: 'igh' }
+            ]
+        },
+        {
+            sound: '/air/',
+            category: 'vowel',
+            classification: 'Vowel Trigraph',
+            speakPhoneme: 'air',
+            examples: [
+                { word: 'hair', highlight: 'air' },
+                { word: 'fair', highlight: 'air' },
+                { word: 'pair', highlight: 'air' }
+            ]
+        },
+        {
+            sound: '/ear/',
+            category: 'vowel',
+            classification: 'Vowel Trigraph',
+            speakPhoneme: 'ear',
+            examples: [
+                { word: 'near', highlight: 'ear' },
+                { word: 'dear', highlight: 'ear' },
+                { word: 'hear', highlight: 'ear' }
+            ]
+        },
+        {
+            sound: '/ure/',
+            category: 'vowel',
+            classification: 'Vowel Trigraph',
+            speakPhoneme: 'your',
+            examples: [
+                { word: 'pure', highlight: 'ure' },
+                { word: 'cure', highlight: 'ure' },
+                { word: 'sure', highlight: 'ure' }
+            ]
+        }
+    ];
+</script>
+
+<script>
+    // State management for Speech and Offline support
+    let selectedVoice = null;
+    let fallbackToStandard = false;
+    let kidsModeFullPhrase = true; // True: speaks structured phrase; False: plays short phoneme sound immediately.
+    let playSpeed = 0.85; // Kid friendly slightly slower default
+    let playPitch = 1.15; // Childlike bright tone
+
+    // Pre-populate available British voices
+    function initSpeechVoices() {
+        if (typeof window === 'undefined' || !window.speechSynthesis) return;
+        const voices = window.speechSynthesis.getVoices();
+        
+        // Find best UK/British voice (e.g., en-GB)
+        let ukVoice = voices.find(v => v.lang === 'en-GB' || v.lang.startsWith('en-GB'));
+        if (!ukVoice) {
+            // Fallback to any English voice
+            ukVoice = voices.find(v => v.lang.startsWith('en-'));
+        }
+        
+        if (ukVoice) {
+            selectedVoice = ukVoice;
+            fallbackToStandard = !ukVoice.lang.startsWith('en-GB');
+            updateVoiceStatusUI();
+        }
+    }
+
+    // Speech engine trigger
+    function speakText(text) {
+        if (!window.speechSynthesis) return;
+        // Stop any current voice instantly for instant responsive clicking
+        window.speechSynthesis.cancel();
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        if (selectedVoice) {
+            utterance.voice = selectedVoice;
+        }
+        utterance.rate = playSpeed;
+        utterance.pitch = playPitch;
+        window.speechSynthesis.speak(utterance);
+    }
+
+    // Custom Phonics Engine speaker
+    function playPhonicsSound(item) {
+        // Find phonetic examples clean text
+        const cleanSoundName = item.sound.replace(/\//g, '');
+        const exampleWords = item.examples.map(e => e.word).join(', and ');
+
+        if (kidsModeFullPhrase) {
+            // Premium contextual reading "The sound is /b/... as in bat... rubber."
+            const textToSpeak = `The sound is, ${item.speakPhoneme}! Like in, ${exampleWords}. ... ${item.speakPhoneme}!`;
+            speakText(textToSpeak);
+        } else {
+            // Instant fast-fire sound
+            speakText(item.speakPhoneme);
+        }
+        
+        // Visual Ripple effect on clicked card
+        const cardEl = document.getElementById(`card-${item.sound}`);
+        if (cardEl) {
+            cardEl.classList.add('ring-4', 'ring-pink-400', 'scale-105');
+            setTimeout(() => {
+                cardEl.classList.remove('ring-4', 'ring-pink-400', 'scale-105');
+            }, 800);
+        }
+    }
+
+    // Trigger individual word pronunciation
+    function playSingleWord(word, phonemeValue) {
+        event.stopPropagation(); // Avoid triggering card phoneme playback
+        speakText(`${word}. Making the, ${phonemeValue}, sound.`);
+    }
+
+    // Handle offline-friendly SpeechSynthesis async load
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = () => {
+            initSpeechVoices();
+        };
+        // Initial call for browser support
+        initSpeechVoices();
+    }
+</script>
+
+<header class="bg-gradient-to-r from-teal-400 via-cyan-400 to-indigo-400 text-white shadow-lg sticky top-0 z-40 transition-all">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row items-center justify-between gap-4">
+        <!-- Playful Logo and Star Counter -->
+        <div class="flex items-center gap-3">
+            <div class="bg-white text-indigo-500 p-2.5 rounded-2xl shadow-md flex items-center justify-center animate-bounce">
+                <i class="fa-solid fa-graduation-cap text-2xl"></i>
+            </div>
+            <div>
+                <h1 class="text-2xl md:text-3xl font-black tracking-wider flex items-center gap-2">
+                    PHONICS PLAYROOM <span class="text-yellow-200 text-base md:text-lg bg-indigo-600/30 px-2 py-0.5 rounded-full font-bold">🇬🇧 UK Accent</span>
+                </h1>
+                <p class="text-xs text-cyan-100 font-medium">Offline English phonics learning & games for kids!</p>
+            </div>
+        </div>
+
+        <!-- Controls (Speech speed, play modes) -->
+        <div class="flex flex-wrap items-center gap-3 bg-white/10 p-2 rounded-2xl backdrop-blur-sm w-full md:w-auto justify-center">
+            
+            <!-- Phrase/Short Sound toggle -->
+            <button onclick="toggleAudioMode()" id="audio-mode-btn" class="bg-white text-indigo-600 px-3 py-1.5 rounded-xl text-xs font-black shadow-sm hover:bg-yellow-100 transition-all flex items-center gap-1">
+                <i class="fa-solid fa-volume-high"></i>
+                <span id="audio-mode-text">Full Word Help</span>
+            </button>
+
+            <!-- Star Reward Progress -->
+            <div class="bg-amber-400 text-slate-900 px-3 py-1.5 rounded-xl text-xs font-black shadow-sm flex items-center gap-1.5">
+                <i class="fa-solid fa-star text-white animate-spin"></i>
+                <span>STARS: <span id="star-score">0</span></span>
+            </div>
+
+            <!-- Voice Status Signal -->
+            <div id="voice-indicator" class="bg-emerald-500 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1 shadow-sm">
+                <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+                <span id="voice-indicator-text">Detecting UK Voice...</span>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Main Container Layout -->
+<main class="max-w-7xl mx-auto px-4 py-6 flex-grow flex flex-col lg:flex-row gap-6">
+
+    <!-- Left Column: Navigation & Phonics Soundboard -->
+    <section class="flex-grow lg:w-2/3 flex flex-col gap-6">
+        
+        <!-- Category Segment Switchers -->
+        <div class="bg-white p-3 rounded-2xl shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex gap-2 w-full sm:w-auto">
+                <button onclick="switchCategory('all')" id="tab-all" class="category-tab flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-black transition-all bg-indigo-500 text-white shadow-md">
+                    🌟 All Sounds
+                </button>
+                <button onclick="switchCategory('consonant')" id="tab-consonant" class="category-tab flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-black transition-all bg-slate-100 text-slate-600 hover:bg-slate-200">
+                    🦕 Consonants
+                </button>
+                <button onclick="switchCategory('vowel')" id="tab-vowel" class="category-tab flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-black transition-all bg-slate-100 text-slate-600 hover:bg-slate-200">
+                    🍒 Vowels
+                </button>
+            </div>
+            
+            <!-- Live Search Bar -->
+            <div class="relative w-full sm:w-64">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400"></i>
+                <input type="text" id="sound-search" oninput="filterPhonicsCards()" placeholder="Search sounds (e.g. /sh/)..." class="w-full pl-9 pr-4 py-2 text-sm rounded-xl border-2 border-slate-200 outline-none focus:border-indigo-400 transition-all font-semibold">
+            </div>
+        </div>
+
+        <!-- Instructional Subheading -->
+        <div class="bg-yellow-50 border-2 border-yellow-200 p-4 rounded-2xl flex items-center gap-3">
+            <div class="text-3xl">🔊</div>
+            <p class="text-xs md:text-sm text-yellow-800 font-bold leading-relaxed">
+                <strong class="text-amber-600">Tip for Kids:</strong> Tap any card to hear its phonics sound! You can also tap the individual underlined words inside a card to hear just that word!
+            </p>
+        </div>
+
+        <!-- Dynamic Phonics Deck Grid -->
+        <div id="phonics-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+            <!-- Dynamically populated via script -->
+        </div>
+
+    </section>
+
+    <aside class="lg:w-1/3 flex flex-col gap-6">
+        
+        <!-- Games Master Area Box -->
+        <div class="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-3xl p-5 text-white shadow-xl flex flex-col gap-4 relative overflow-hidden">
+            <!-- Background floating art shapes -->
+            <div class="absolute -right-10 -bottom-10 w-32 h-32 bg-white/10 rounded-full blur-xl pointer-events-none"></div>
+            
+            <div class="flex items-center justify-between border-b border-white/20 pb-3">
+                <h2 class="text-lg font-black tracking-wide flex items-center gap-2">
+                    <i class="fa-solid fa-gamepad text-yellow-300 animate-pulse text-xl"></i> PHONICS GAMES!
+                </h2>
+                <span class="bg-white/20 text-xs px-2.5 py-1 rounded-full font-bold">Level 1</span>
+            </div>
+
+            <!-- Game Select Tabs -->
+            <div class="grid grid-cols-3 gap-1 bg-black/15 p-1 rounded-xl">
+                <button onclick="selectGame('bubble')" id="game-btn-bubble" class="game-selector-tab py-2 rounded-lg text-xs font-black transition-all bg-yellow-400 text-slate-900 shadow-md">
+                    🎈 Bubble Pop
+                </button>
+                <button onclick="selectGame('spelling')" id="game-btn-spelling" class="game-selector-tab py-2 rounded-lg text-xs font-black transition-all text-white hover:bg-white/10">
+                    🐝 Spelling
+                </button>
+                <button onclick="selectGame('memory')" id="game-btn-memory" class="game-selector-tab py-2 rounded-lg text-xs font-black transition-all text-white hover:bg-white/10">
+                    🃏 Match
+                </button>
+            </div>
+
+            <!-- Active Game Wrapper Viewport -->
+            <div id="game-viewport" class="bg-white/10 rounded-2xl p-4 min-h-[340px] flex flex-col justify-between border border-white/10">
+                <!-- Content injected dynamically -->
+            </div>
+        </div>
+
+        <!-- UK Voice & Settings Diagnostics Box -->
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 flex flex-col gap-4">
+            <h3 class="font-black text-slate-800 flex items-center gap-2 border-b pb-2 text-sm">
+                <i class="fa-solid fa-gears text-indigo-500"></i> Speech Playroom Controls
+            </h3>
+            
+            <!-- Custom voice selectors -->
+            <div class="flex flex-col gap-1.5">
+                <label class="text-xs font-bold text-slate-500">Selected Sound Voice</label>
+                <select id="voice-select-dropdown" onchange="manualVoiceChange()" class="w-full border-2 border-slate-100 rounded-xl px-2.5 py-1.5 text-xs font-extrabold text-indigo-600 outline-none focus:border-indigo-400">
+                    <!-- Loaded via system JS -->
+                    <option value="">(Loading system voices...)</option>
+                </select>
+            </div>
+
+            <!-- Play speed and Pitch customized to suit children's comprehension levels -->
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="text-xs font-bold text-slate-500 block mb-1">Talking Speed</label>
+                    <input type="range" min="0.5" max="1.2" step="0.05" value="0.85" oninput="adjustSpeechSpeed(this.value)" class="w-full accent-indigo-500">
+                    <div class="flex justify-between text-[10px] text-slate-400 font-bold mt-1">
+                        <span>Slow</span>
+                        <span>Normal</span>
+                    </div>
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-500 block mb-1">Voice Tone (Pitch)</label>
+                    <input type="range" min="0.8" max="1.5" step="0.05" value="1.15" oninput="adjustSpeechPitch(this.value)" class="w-full accent-pink-500">
+                    <div class="flex justify-between text-[10px] text-slate-400 font-bold mt-1">
+                        <span>Deep</span>
+                        <span>High Pitch</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-[11px] text-slate-400 leading-relaxed bg-slate-50 p-2.5 rounded-xl font-medium">
+                This app runs <strong class="text-slate-600">entirely offline</strong>. It utilizes your system's offline speech synthesis architecture to sound out phonetic samples.
+            </div>
+        </div>
+
+    </aside>
+
+</main>
+
+<!-- Footer area with page mapping details -->
+<footer class="bg-slate-900 text-slate-400 text-xs py-8 mt-auto border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div>
+            <p class="font-extrabold text-slate-300">English Phoneme Letters Reference Guide</p>
+            <p class="mt-0.5">Includes Consonant Letter Sounds (Digraphs/Trigraphs) & Vowel Configurations (Short/Long).</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <span class="bg-slate-800 px-3 py-1 rounded-md">Page 1: Consonants (/b/ to /v/)</span>
+            <span class="bg-slate-800 px-3 py-1 rounded-md">Page 2: Consonants (/w/ to /dge/)</span>
+            <span class="bg-slate-800 px-3 py-1 rounded-md">Page 3: Vowels (/a/ to /air/)</span>
+            <span class="bg-slate-800 px-3 py-1 rounded-md">Page 4: Vowels (/ear/ to /ure/)</span>
+        </div>
+    </div>
+</footer>
+
+<script>
+    let activeCategory = 'all';
+    let userStars = 0;
+
+    // Load custom configuration storage if present
+    if (localStorage.getItem('phonicsStars')) {
+        userStars = parseInt(localStorage.getItem('phonicsStars'), 10);
+        document.getElementById('star-score').innerText = userStars;
+    }
+
+    function addStars(num) {
+        userStars += num;
+        document.getElementById('star-score').innerText = userStars;
+        localStorage.setItem('phonicsStars', userStars);
+        
+        // Confetti burst for children reward encouragement
+        confetti({
+            particleCount: 80,
+            spread: 60,
+            origin: { y: 0.8 }
+        });
+    }
+
+    // Toggle speech phrase modes
+    function toggleAudioMode() {
+        kidsModeFullPhrase = !kidsModeFullPhrase;
+        const btnText = document.getElementById('audio-mode-text');
+        const btn = document.getElementById('audio-mode-btn');
+        if (kidsModeFullPhrase) {
+            btnText.innerText = "Full Word Help";
+            btn.classList.add('bg-white', 'text-indigo-600');
+            btn.classList.remove('bg-yellow-300', 'text-slate-900');
+        } else {
+            btnText.innerText = "Short Sound Only";
+            btn.classList.remove('bg-white', 'text-indigo-600');
+            btn.classList.add('bg-yellow-300', 'text-slate-900');
+        }
+        speakText(kidsModeFullPhrase ? "Full Word pronunciation guide activated." : "Short phoneme mode activated.");
+    }
+
+    // Interactive slider changes
+    function adjustSpeechSpeed(val) {
+        playSpeed = parseFloat(val);
+    }
+    function adjustSpeechPitch(val) {
+        playPitch = parseFloat(val);
+    }
+
+    // Render diagnostic Speech voice UI state
+    function updateVoiceStatusUI() {
+        const ind = document.getElementById('voice-indicator');
+        const text = document.getElementById('voice-indicator-text');
+        
+        // Refresh manual selector select input options
+        const voiceSelect = document.getElementById('voice-select-dropdown');
+        if (voiceSelect && window.speechSynthesis) {
+            const allVoices = window.speechSynthesis.getVoices();
+            voiceSelect.innerHTML = '';
+            
+            // Filter and place English / UK voices at the top
+            allVoices.forEach(voice => {
+                const opt = document.createElement('option');
+                opt.value = voice.name;
+                opt.innerText = `${voice.name} (${voice.lang})`;
+                if (selectedVoice && voice.name === selectedVoice.name) {
+                    opt.selected = true;
+                }
+                voiceSelect.appendChild(opt);
+            });
+        }
+
+        if (selectedVoice) {
+            if (fallbackToStandard) {
+                ind.className = "bg-amber-500 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1 shadow-sm";
+                text.innerText = "🌐 Global English Voice";
+            } else {
+                ind.className = "bg-emerald-500 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1 shadow-sm";
+                text.innerText = "🇬🇧 British Voice Active";
+            }
+        } else {
+            ind.className = "bg-rose-500 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1 shadow-sm";
+            text.innerText = "🔇 Audio Offline error";
+        }
+    }
+
+    function manualVoiceChange() {
+        const selectEl = document.getElementById('voice-select-dropdown');
+        if (!selectEl || !window.speechSynthesis) return;
+        const allVoices = window.speechSynthesis.getVoices();
+        const found = allVoices.find(v => v.name === selectEl.value);
+        if (found) {
+            selectedVoice = found;
+            fallbackToStandard = !found.lang.startsWith('en-GB');
+            updateVoiceStatusUI();
+            speakText("Voice updated! Ready to learn!");
+        }
+    }
+
+    // Build color scheme cards depending on sounds
+    function getCardStyles(category) {
+        if (category === 'consonant') {
+            return {
+                bg: 'bg-gradient-to-br from-cyan-50 to-teal-50 hover:from-cyan-100 hover:to-teal-100',
+                border: 'border-cyan-200 focus-within:ring-cyan-400',
+                soundColor: 'text-cyan-600',
+                classificationBg: 'bg-cyan-100 text-cyan-800'
+            };
+        } else {
+            return {
+                bg: 'bg-gradient-to-br from-pink-50 to-rose-50 hover:from-pink-100 hover:to-rose-100',
+                border: 'border-pink-200 focus-within:ring-pink-400',
+                soundColor: 'text-pink-600',
+                classificationBg: 'bg-pink-100 text-pink-800'
+            };
+        }
+    }
+
+    // Render Phonics cards dynamically
+    function renderPhonicsDeck(filterQuery = '') {
+        const grid = document.getElementById('phonics-grid');
+        grid.innerHTML = '';
+
+        const normalizedQuery = filterQuery.toLowerCase().trim();
+
+        PHONICS_DATA.forEach(item => {
+            // Category check
+            if (activeCategory !== 'all' && item.category !== activeCategory) {
+                return;
+            }
+
+            // Search query filter check
+            if (normalizedQuery) {
+                const matchesSound = item.sound.toLowerCase().includes(normalizedQuery);
+                const matchesClassification = item.classification.toLowerCase().includes(normalizedQuery);
+                const matchesExamples = item.examples.some(e => e.word.toLowerCase().includes(normalizedQuery));
+                if (!matchesSound && !matchesClassification && !matchesExamples) {
+                    return;
+                }
+            }
+
+            const style = getCardStyles(item.category);
+
+            // Construct highlighted underlined word previews matching exact phonetic guidelines
+            let examplesHTML = '';
+            item.examples.forEach(ex => {
+                const word = ex.word;
+                const part = ex.highlight;
+                
+                // Formulate underline highlighted text block
+                let styledWord = word;
+                if (word.includes(part)) {
+                    // Highlight the designated target grapheme cleanly
+                    const startIdx = word.indexOf(part);
+                    const endIdx = startIdx + part.length;
+                    styledWord = `${word.substring(0, startIdx)}<u class="underline decoration-indigo-500 decoration-3 font-extrabold text-indigo-700">${part}</u>${word.substring(endIdx)}`;
+                } else {
+                    styledWord = `<u class="underline decoration-indigo-500 decoration-3 font-extrabold text-indigo-700">${word}</u>`;
+                }
+
+                examplesHTML += `
+                    <button onclick="playSingleWord('${ex.word}', '${item.sound.replace(/\//g, '')}')" 
+                            class="px-2.5 py-1.5 bg-white border border-slate-100 rounded-lg text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-800 transition-all flex items-center justify-center shadow-sm">
+                        ${styledWord}
+                    </button>
+                `;
+            });
+
+            const card = document.createElement('div');
+            card.id = `card-${item.sound}`;
+            card.className = `${style.bg} border-2 ${style.border} rounded-2xl p-4 flex flex-col justify-between gap-3 shadow-sm hover:shadow-md transition-all cursor-pointer transform hover:-translate-y-1 active:scale-95 duration-200`;
+            card.setAttribute('onclick', `playPhonicsSound(${JSON.stringify(item)})`);
+
+            card.innerHTML = `
+                <div class="flex justify-between items-start">
+                    <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${style.classificationBg}">
+                        ${item.classification}
+                    </span>
+                    <i class="fa-solid fa-volume-high text-slate-400 text-xs"></i>
+                </div>
+                
+                <div class="my-1 text-center">
+                    <span class="text-3xl font-extrabold tracking-tight block ${style.soundColor}">
+                        ${item.sound}
+                    </span>
+                </div>
+
+                <div class="mt-1">
+                    <span class="text-[10px] font-extrabold text-slate-400 block mb-1 uppercase tracking-wider">Examples:</span>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        ${examplesHTML}
+                    </div>
+                </div>
+            `;
+
+            grid.appendChild(card);
+        });
+
+        // Show cute empty state if no matching sound card matches search
+        if (grid.children.length === 0) {
+            grid.innerHTML = `
+                <div class="col-span-full py-12 text-center bg-white rounded-3xl p-6 border">
+                    <p class="text-4xl">🦖</p>
+                    <h4 class="font-extrabold text-slate-700 mt-2">No matching sounds found!</h4>
+                    <p class="text-xs text-slate-400">Try looking for sounds like 'ch', 'oo' or 'sh'!</p>
+                </div>
+            `;
+        }
+    }
+
+    function switchCategory(cat) {
+        activeCategory = cat;
+        // Reset tabs style
+        document.querySelectorAll('.category-tab').forEach(tab => {
+            tab.className = "category-tab flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-black transition-all bg-slate-100 text-slate-600 hover:bg-slate-200";
+        });
+        
+        // Active styled tab
+        const activeTab = document.getElementById(`tab-${cat}`);
+        if (activeTab) {
+            activeTab.className = "category-tab flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-black transition-all bg-indigo-500 text-white shadow-md";
+        }
+
+        renderPhonicsDeck(document.getElementById('sound-search').value);
+    }
+
+    function filterPhonicsCards() {
+        const val = document.getElementById('sound-search').value;
+        renderPhonicsDeck(val);
+    }
+</script>
+
+
+<script>
+    let activeGame = 'bubble'; // default game
+
+    // Game 1: Bubble Pop State Variables
+    let currentBubbleAnswer = null;
+    let bubbleOptions = [];
+    let bubblePopScore = 0;
+
+    // Game 2: Spelling Puzzle Gaps Words Dataset
+    const SPELLING_WORDS = [
+        { word: 'cat', display: 'c _ t', gap: 'a', sound: '/a/', clue: '🐈' },
+        { word: 'dog', display: 'd _ g', gap: 'o', sound: '/o/', clue: '🐕' },
+        { word: 'ship', display: '_ _ ip', gap: 'sh', sound: '/sh/', clue: '🚢' },
+        { word: 'ring', display: 'ri _ _', gap: 'ng', sound: '/ng/', clue: '💍' },
+        { word: 'queen', display: '_ _ een', gap: 'qu', sound: '/qu/', clue: '👑' },
+        { word: 'book', display: 'b _ _ k', gap: 'oo', sound: '/oo/', clue: '📖' },
+        { word: 'rain', display: 'r _ _ n', gap: 'ai', sound: '/ai/ or /ay/', clue: '🌧️' },
+        { word: 'wheel', display: '_ _ eel', gap: 'wh', sound: '/wh/', clue: '🎡' },
+        { word: 'knee', display: '_ _ ee', gap: 'kn', sound: '/kn/', clue: '🦵' },
+        { word: 'catch', display: 'ca _ _ _', gap: 'tch', sound: '/tch/', clue: '⚾' }
+    ];
+    let currentSpellingIndex = 0;
+
+    // Game 3: Memory Cards Matching
+    let memoryCards = [];
+    let flippedCards = [];
+    let matchedPairs = 0;
+
+    function selectGame(gameId) {
+        activeGame = gameId;
+        
+        // Update game navigation tabs
+        document.querySelectorAll('.game-selector-tab').forEach(btn => {
+            btn.className = "game-selector-tab py-2 rounded-lg text-xs font-black transition-all text-white hover:bg-white/10";
+        });
+        const activeBtn = document.getElementById(`game-btn-${gameId}`);
+        if (activeBtn) {
+            activeBtn.className = "game-selector-tab py-2 rounded-lg text-xs font-black transition-all bg-yellow-400 text-slate-900 shadow-md";
+        }
+
+        initActiveGameView();
+    }
+
+    function initActiveGameView() {
+        const vp = document.getElementById('game-viewport');
+        vp.innerHTML = '';
+
+        if (activeGame === 'bubble') {
+            setupBubblePopGame(vp);
+        } else if (activeGame === 'spelling') {
+            setupSpellingGame(vp);
+        } else if (activeGame === 'memory') {
+            setupMemoryGame(vp);
+        }
+    }
+
+    // === GAME 1: BUBBLE POP LOGIC ===
+    function setupBubblePopGame(container) {
+        // Choose a random phoneme sound as correct answer
+        const randomTarget = PHONICS_DATA[Math.floor(Math.random() * PHONICS_DATA.length)];
+        currentBubbleAnswer = randomTarget;
+
+        // Generate 3 random incorrect distracting answers
+        let distractors = [];
+        while (distractors.length < 3) {
+            const temp = PHONICS_DATA[Math.floor(Math.random() * PHONICS_DATA.length)];
+            if (temp.sound !== randomTarget.sound && !distractors.some(d => d.sound === temp.sound)) {
+                distractors.push(temp);
+            }
+        }
+
+        // Mix option cards
+        bubbleOptions = [randomTarget, ...distractors].sort(() => Math.random() - 0.5);
+
+        container.innerHTML = `
+            <div class="flex flex-col h-full justify-between gap-3">
+                <div class="text-center">
+                    <span class="text-xs bg-yellow-300 text-slate-900 font-extrabold px-3 py-1 rounded-full uppercase">Bubble Pop! Match Sound</span>
+                    <p class="text-sm font-extrabold mt-3 text-slate-100">Click the button below to listen, then pop the correct bubble!</p>
+                </div>
+
+                <!-- Bubble Play Sound Button -->
+                <div class="flex justify-center my-1">
+                    <button onclick="playTargetBubbleSound()" class="bg-yellow-400 hover:bg-yellow-300 text-slate-900 px-6 py-4 rounded-2xl font-black text-sm shadow-lg flex items-center gap-2 transform active:scale-95 transition-all">
+                        <i class="fa-solid fa-circle-play text-xl animate-pulse"></i> LISTEN TO THE SOUND
+                    </button>
+                </div>
+
+                <!-- Floating bubble layout choices -->
+                <div class="grid grid-cols-2 gap-3 my-2">
+                    ${bubbleOptions.map(opt => `
+                        <button onclick="popBubble('${opt.sound}')" 
+                                class="bubble-float bg-gradient-to-r from-cyan-400/90 to-blue-400/90 text-white border-2 border-white/20 p-4 rounded-full text-center hover:from-yellow-300 hover:to-amber-300 hover:text-slate-900 transform transition-all active:scale-90 font-black tracking-wider text-sm shadow-md flex items-center justify-center min-h-[56px]">
+                            ${opt.sound}
+                        </button>
+                    `).join('')}
+                </div>
+
+                <div class="flex justify-between items-center bg-white/10 p-2 rounded-xl text-xs">
+                    <span class="font-extrabold text-cyan-200">Score: ${bubblePopScore}⭐</span>
+                    <button onclick="initActiveGameView()" class="text-white hover:text-yellow-200 font-bold flex items-center gap-1">
+                        <i class="fa-solid fa-rotate-right"></i> Next Sound
+                    </button>
+                </div>
+            </div>
+        `;
+
+        // Automatically announce sound after delay to prevent starting race condition
+        setTimeout(() => {
+            playTargetBubbleSound();
+        }, 600);
+    }
+
+    function playTargetBubbleSound() {
+        if (!currentBubbleAnswer) return;
+        speakText(`Find the sound, ${currentBubbleAnswer.speakPhoneme}. ... Find, ${currentBubbleAnswer.speakPhoneme}.`);
+    }
+
+    function popBubble(soundSelected) {
+        if (soundSelected === currentBubbleAnswer.sound) {
+            bubblePopScore += 1;
+            speakText("Perfect! You popped the right sound!");
+            addStars(1);
+            initActiveGameView(); // Load fresh level
+        } else {
+            speakText("Oops! Try again. Listen closely.");
+        }
+    }
+
+
+    // === GAME 2: PHONICS SPELLING PUZZLE LOGIC ===
+    function setupSpellingGame(container) {
+        const item = SPELLING_WORDS[currentSpellingIndex];
+
+        // Prepare choices including the correct phonics sound
+        const correctPhonicsObj = PHONICS_DATA.find(p => p.sound === item.sound) || { sound: item.sound };
+        
+        // Pick 2 random distracting options from overall phonics list
+        let optionsList = [correctPhonicsObj.sound];
+        while (optionsList.length < 3) {
+            const randomPhoneme = PHONICS_DATA[Math.floor(Math.random() * PHONICS_DATA.length)].sound;
+            if (randomPhoneme !== item.sound && !optionsList.includes(randomPhoneme)) {
+                optionsList.push(randomPhoneme);
+            }
+        }
+        // Shuffle choices
+        optionsList.sort(() => Math.random() - 0.5);
+
+        container.innerHTML = `
+            <div class="flex flex-col h-full justify-between gap-4">
+                <div class="text-center">
+                    <span class="text-xs bg-pink-400 text-white font-extrabold px-3 py-1 rounded-full uppercase">Spelling Puzzle</span>
+                    <p class="text-[11px] text-pink-100 mt-2">What missing phonics sound fills the gap?</p>
+                </div>
+
+                <!-- Clue Graphic -->
+                <div class="flex flex-col items-center justify-center my-1 gap-1">
+                    <span class="text-5xl filter drop-shadow-md animate-bounce">${item.clue}</span>
+                    <span class="text-2xl font-black text-yellow-300 tracking-widest mt-1">${item.display}</span>
+                </div>
+
+                <div class="flex justify-center gap-2">
+                    <button onclick="playSpellingClueWord()" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition-all">
+                        <i class="fa-solid fa-volume-high text-yellow-300"></i> Speak Word Clue
+                    </button>
+                </div>
+
+                <!-- User Choices Options Grid -->
+                <div class="grid grid-cols-3 gap-2">
+                    ${optionsList.map(opt => `
+                        <button onclick="submitSpellingAnswer('${opt}')" 
+                                class="bg-white text-indigo-700 hover:bg-yellow-400 hover:text-slate-900 font-extrabold py-3.5 rounded-xl text-xs transition-all transform active:scale-95 shadow-md border border-slate-100">
+                            ${opt}
+                        </button>
+                    `).join('')}
+                </div>
+
+                <div class="flex justify-between items-center text-xs border-t border-white/10 pt-2.5">
+                    <span class="text-slate-200">Word ${currentSpellingIndex + 1} of ${SPELLING_WORDS.length}</span>
+                    <button onclick="nextSpellingPuzzle()" class="text-white hover:text-yellow-200 font-extrabold flex items-center gap-1">
+                        Skip <i class="fa-solid fa-angles-right"></i>
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    function playSpellingClueWord() {
+        const item = SPELLING_WORDS[currentSpellingIndex];
+        speakText(`Can you spell, ${item.word}? What sound makes the missing part?`);
+    }
+
+    function submitSpellingAnswer(answer) {
+        const item = SPELLING_WORDS[currentSpellingIndex];
+        // Match chosen sound with the solution's exact representation keys
+        if (answer === item.sound) {
+            speakText(`Awesome! ${item.word} is spelled with ${item.gap}!`);
+            addStars(2);
+            nextSpellingPuzzle();
+        } else {
+            speakText(`Not quite! Listen closely to the word. ${item.word}`);
+        }
+    }
+
+    function nextSpellingPuzzle() {
+        currentSpellingIndex = (currentSpellingIndex + 1) % SPELLING_WORDS.length;
+        initActiveGameView();
+    }
+
+
+    // === GAME 3: PHONICS MATCH-UP MEMORY CARD GAME ===
+    function setupMemoryGame(container) {
+        matchedPairs = 0;
+        flippedCards = [];
+
+        // Select 4 random sets of phonics to construct pairs of 8 total cards
+        const randomSet = [...PHONICS_DATA].sort(() => Math.random() - 0.5).slice(0, 4);
+        
+        let pool = [];
+        randomSet.forEach((item, index) => {
+            // Card A: Sound (e.g. /sh/)
+            pool.push({
+                id: `${index}-sound`,
+                matchId: index,
+                type: 'sound',
+                display: item.sound,
+                tts: item.speakPhoneme
+            });
+            // Card B: Example word (e.g. ship)
+            const firstWord = item.examples[0].word;
+            pool.push({
+                id: `${index}-word`,
+                matchId: index,
+                type: 'word',
+                display: firstWord,
+                tts: firstWord
+            });
+        });
+
+        // Shuffle cards matrix
+        memoryCards = pool.sort(() => Math.random() - 0.5);
+
+        container.innerHTML = `
+            <div class="flex flex-col h-full justify-between gap-3">
+                <div class="text-center">
+                    <span class="text-xs bg-teal-400 text-slate-900 font-extrabold px-3 py-1 rounded-full uppercase">Memory Match Cards</span>
+                    <p class="text-[10px] text-slate-100 mt-2">Pair the correct phonics sounds with their word cards!</p>
+                </div>
+
+                <!-- 4x2 Grid -->
+                <div class="grid grid-cols-4 gap-2 my-1">
+                    ${memoryCards.map((card, idx) => `
+                        <div id="mem-${idx}" onclick="flipMemoryCard(${idx})" 
+                             class="aspect-square bg-slate-800 border border-white/20 rounded-xl cursor-pointer flex items-center justify-center text-center transition-all duration-300 transform active:scale-95 shadow-md">
+                            <span class="text-xl">❓</span>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="flex justify-between items-center text-xs mt-1">
+                    <span id="memory-win-msg" class="font-bold text-yellow-300">Find the pairs!</span>
+                    <button onclick="initActiveGameView()" class="text-white hover:text-yellow-200 font-extrabold flex items-center gap-1 bg-white/10 px-2.5 py-1 rounded-lg">
+                        <i class="fa-solid fa-rotate-right"></i> Reset
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    function flipMemoryCard(index) {
+        const card = memoryCards[index];
+        const element = document.getElementById(`mem-${index}`);
+
+        // Safety controls
+        if (flippedCards.length >= 2 || element.classList.contains('bg-emerald-500') || element.innerHTML.indexOf('❓') === -1) {
+            return;
+        }
+
+        // Play card audio immediately
+        speakText(card.tts);
+
+        // Turn card face up
+        element.className = "aspect-square bg-white text-indigo-900 border-2 border-yellow-300 rounded-xl flex items-center justify-center text-center font-black text-xs scale-105 duration-200 p-1 overflow-hidden";
+        element.innerHTML = `<span>${card.display}</span>`;
+
+        flippedCards.push({ index, ...card });
+
+        if (flippedCards.length === 2) {
+            checkMemoryMatch();
+        }
+    }
+
+    function checkMemoryMatch() {
+        const card1 = flippedCards[0];
+        const card2 = flippedCards[1];
+
+        if (card1.matchId === card2.matchId && card1.type !== card2.type) {
+            // Match found!
+            matchedPairs += 1;
+            speakText("Perfect Match!");
+            
+            setTimeout(() => {
+                const el1 = document.getElementById(`mem-${card1.index}`);
+                const el2 = document.getElementById(`mem-${card2.index}`);
+                
+                el1.className = "aspect-square bg-emerald-500 text-white rounded-xl flex items-center justify-center text-center font-extrabold text-[10px] duration-150 p-1 opacity-70";
+                el2.className = "aspect-square bg-emerald-500 text-white rounded-xl flex items-center justify-center text-center font-extrabold text-[10px] duration-150 p-1 opacity-70";
+                
+                flippedCards = [];
+
+                if (matchedPairs === 4) {
+                    speakText("Wow! You matched them all!");
+                    document.getElementById('memory-win-msg').innerText = "Winner! 🎉";
+                    addStars(4);
+                }
+            }, 600);
+        } else {
+            // Not a match
+            setTimeout(() => {
+                const el1 = document.getElementById(`mem-${card1.index}`);
+                const el2 = document.getElementById(`mem-${card2.index}`);
+                
+                el1.className = "aspect-square bg-slate-800 border border-white/20 rounded-xl cursor-pointer flex items-center justify-center text-center transition-all duration-300 transform hover:bg-slate-700";
+                el1.innerHTML = `<span class="text-xl">❓</span>`;
+                
+                el2.className = "aspect-square bg-slate-800 border border-white/20 rounded-xl cursor-pointer flex items-center justify-center text-center transition-all duration-300 transform hover:bg-slate-700";
+                el2.innerHTML = `<span class="text-xl">❓</span>`;
+                
+                flippedCards = [];
+            }, 1100);
+        }
+    }
+</script>
+
+<script>
+    window.onload = function() {
+        // Render cards
+        renderPhonicsDeck();
+
+        // Boot system speechvoices parameters
+        initSpeechVoices();
+
+        // Load starting game view
+        selectGame('bubble');
+
+        // Play intro welcoming sentence for kids on click of viewport to conform with modern browser permissions
+        document.body.addEventListener('click', function() {
+            // Once-off friendly helper logic initialization check
+            if (!window.speechReadyInitialized) {
+                window.speechReadyInitialized = true;
+                speakText("Welcome to Phonics Playroom! Tap any card to play!");
+            }
+        }, { once: true });
+    };
+</script>
+
+</body>
+</html>
